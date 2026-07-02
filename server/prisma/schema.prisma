@@ -1,0 +1,87 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "library"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String      @id @default(uuid())
+  email       String      @unique
+  password    String
+  name        String
+  plan        Plan        @default(FREE)
+  workspaces  Workspace[]
+  createdAt   DateTime    @default(now())
+}
+
+model Workspace {
+  id        String   @id @default(uuid())
+  name      String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  forms     Form[]
+}
+
+model Form {
+  id          String      @id @default(uuid())
+  title       String
+  description String?
+  slug        String      @unique
+  isOpen      Boolean     @default(true)
+  theme       String      @default("#6366f1")
+  workspaceId String
+  workspace   Workspace   @relation(fields: [workspaceId], references: [id])
+  questions   Question[]
+  responses   Response[]
+  createdAt   DateTime    @default(now())
+}
+
+model Question {
+  id        String       @id @default(uuid())
+  formId    String
+  form      Form         @relation(fields: [formId], references: [id], onDelete: Cascade)
+  type      QuestionType
+  label     String
+  required  Boolean      @default(false)
+  options   String[]
+  order     Int
+  answers   Answer[]
+}
+
+model Response {
+  id        String   @id @default(uuid())
+  formId    String
+  form      Form     @relation(fields: [formId], references: [id], onDelete: Cascade)
+  answers   Answer[]
+  duration  Int?
+  createdAt DateTime @default(now())
+}
+
+model Answer {
+  id         String   @id @default(uuid())
+  responseId String
+  response   Response @relation(fields: [responseId], references: [id], onDelete: Cascade)
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  value      String
+}
+
+enum Plan {
+  FREE
+  PRO
+}
+
+enum QuestionType {
+  SHORT_TEXT
+  LONG_TEXT
+  MULTIPLE_CHOICE
+  CHECKBOX
+  DROPDOWN
+  RATING
+  DATE
+  FILE_UPLOAD
+}
