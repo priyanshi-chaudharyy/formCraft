@@ -1,4 +1,5 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import LandingPage from "./pages/LandingPage";
 import Dashboard from "./pages/Dashboard";
 import MyForms from "./pages/MyForms";
 import FormBuilder from "./pages/FormBuilder";
@@ -14,7 +15,8 @@ function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<Dashboard />} />
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/forms" element={<MyForms />} />
         <Route path="/forms/:formId/edit" element={<FormBuilder />} />
         <Route path="/f/:slug" element={<PublicForm />} />

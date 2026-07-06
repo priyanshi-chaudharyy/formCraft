@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "../components/ui/button";
-
+import FormCraftLogo from "../components/FormCraftLogo";
 import api from "../lib/api";
 
 export default function PublicForm() {
@@ -106,7 +106,7 @@ export default function PublicForm() {
           <h2 className="text-xl font-bold text-slate-800 mb-2">Form Unavailable</h2>
           <p className="text-sm text-slate-500 mb-8 px-4">{error}</p>
           <div className="text-xs text-slate-400 mt-6 pt-5 border-t border-slate-100 flex items-center justify-center gap-1.5">
-            Powered by <img src="/logo.png" alt="FormCraft" className="w-3.5 h-3.5 opacity-40 grayscale" /> <span className="font-semibold text-slate-500">FormCraft</span>
+            Powered by <FormCraftLogo size={14} className="opacity-40" /> <span className="font-semibold text-slate-500">FormCraft</span>
           </div>
         </div>
       </div>
@@ -135,7 +135,7 @@ export default function PublicForm() {
           <h2 className="text-2xl font-bold text-slate-900 mb-2">Thank You!</h2>
           <p className="text-slate-500 mb-8">Your response has been recorded successfully.</p>
           <div className="text-xs text-slate-400 mt-8 pt-6 border-t border-slate-100 flex items-center justify-center gap-1.5">
-            Powered by <img src="/logo.png" alt="FormCraft" className="w-4 h-4 opacity-50 grayscale" /> <span className="font-semibold text-slate-500">FormCraft</span>
+            Powered by <FormCraftLogo size={16} className="opacity-50" /> <span className="font-semibold text-slate-500">FormCraft</span>
           </div>
         </div>
       </div>
@@ -155,7 +155,7 @@ export default function PublicForm() {
               <p className="text-slate-600 whitespace-pre-wrap">{form.description}</p>
             )}
             <div className="text-xs text-slate-400 mt-6 pt-6 border-t border-slate-100 flex items-center gap-1.5">
-              Powered by <img src="/logo.png" alt="FormCraft" className="w-4 h-4 opacity-50 grayscale" /> <span className="font-semibold text-slate-500">FormCraft</span>
+              Powered by <FormCraftLogo size={16} className="opacity-50" /> <span className="font-semibold text-slate-500">FormCraft</span>
             </div>
           </div>
         </div>

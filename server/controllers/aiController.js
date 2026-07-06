@@ -3,6 +3,11 @@ const { GoogleGenerativeAI } = require("@google/generative-ai");
 exports.generateFormAI = async (req, res) => {
   try {
     const { prompt } = req.body;
+
+    // AI Form Generation is a Pro-only feature
+    if (req.user.plan !== "PRO") {
+      return res.status(403).json({ message: "AI Form Generation is a Pro feature. Upgrade to Pro to use this." });
+    }
     
     if (!process.env.GEMINI_API_KEY) {
       return res.status(500).json({ message: "Gemini API key is not configured" });
@@ -44,9 +49,10 @@ RULES:
 5. Ensure options are realistic and comprehensive.
 
 Topic to generate form for: "${prompt}"`;
-    const modelsToTry = ["gemini-pro", "gemini-1.5-flash-latest", "gemini-1.5-pro-latest"];
+    const modelsToTry = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.0-flash-lite"];
     let text = null;
     let lastError = null;
+    let isQuotaError = false;
 
     for (const modelName of modelsToTry) {
       try {
@@ -55,15 +61,23 @@ Topic to generate form for: "${prompt}"`;
         const response = await result.response;
         text = response.text().trim();
         console.log(`Successfully generated using ${modelName}`);
-        break; // Stop loop on success
+        break;
       } catch (err) {
-        console.warn(`Model ${modelName} failed (Quota/Error), falling back to next model...`);
+        console.warn(`Model ${modelName} failed: ${err.status} ${err.statusText}`);
         lastError = err;
+        if (err.status === 429) {
+          isQuotaError = true;
+        }
       }
     }
 
     if (!text) {
-      throw lastError || new Error("All AI models failed to generate content due to rate limits.");
+      if (isQuotaError) {
+        return res.status(429).json({ 
+          message: "AI quota limit reached. Please wait a few minutes and try again, or check your Gemini API billing at https://ai.google.dev/gemini-api/docs/rate-limits" 
+        });
+      }
+      throw lastError || new Error("All AI models failed to generate content.");
     }
     
     // Strip markdown JSON block if the model included it

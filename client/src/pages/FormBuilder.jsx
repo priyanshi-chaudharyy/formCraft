@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { 
   DndContext, 
   closestCenter, 
@@ -35,6 +35,7 @@ const questionTypes = [
 
 export default function FormBuilder() {
   const { formId } = useParams();
+  const navigate = useNavigate();
   
   // State
   const [title, setTitle] = useState("Untitled Form");
@@ -199,9 +200,9 @@ export default function FormBuilder() {
       {/* Builder Top Nav */}
       <header className="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between shrink-0 shadow-sm z-10">
         <div className="flex items-center gap-4">
-          <Link to="/forms" className="text-slate-400 hover:text-slate-600 transition-colors">
+          <button onClick={() => navigate(-1)} className="text-slate-400 hover:text-slate-600 transition-colors">
             <ArrowLeft className="w-5 h-5" />
-          </Link>
+          </button>
           <div className="h-6 w-px bg-slate-200" />
           <h1 className="font-semibold text-slate-800 text-lg truncate max-w-sm">{title}</h1>
         </div>
@@ -222,21 +223,21 @@ export default function FormBuilder() {
             </Button>
           </Link>
           <Link to={`/forms/${formId}/analytics`}>
-            <Button variant="outline" className="text-purple-600 border-purple-100 hover:bg-purple-50 gap-2">
+            <Button variant="outline" className="text-slate-600 border-slate-200 hover:bg-slate-50 gap-2">
               <BarChart3 className="w-4 h-4" />
               Analytics
             </Button>
           </Link>
           <button 
             onClick={() => setIsAIModalOpen(true)}
-            className="flex items-center gap-2 px-3 py-2 text-sm text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors border border-indigo-100 font-medium"
+            className="flex items-center gap-2 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50 rounded-lg transition-colors border border-slate-200 font-medium"
           >
             <Sparkles className="w-4 h-4" />
             AI Generate
           </button>
           <Button 
             variant="outline" 
-            className="text-indigo-600 border-indigo-100 hover:bg-indigo-50 gap-2 min-w-[100px]"
+            className="text-slate-600 border-slate-200 hover:bg-slate-50 gap-2 min-w-[100px]"
             onClick={() => handlePreview()}
             disabled={!slug || isSaving}
           >
@@ -246,7 +247,7 @@ export default function FormBuilder() {
           <Button 
             onClick={() => handleSave(false)} 
             disabled={isSaving}
-            className="bg-indigo-500 hover:bg-indigo-600 text-white gap-2 shadow-sm shadow-indigo-200 min-w-[120px]"
+            className="bg-slate-900 hover:bg-slate-800 text-white gap-2 shadow-[0_8px_30px_rgb(0,0,0,0.12)] min-w-[120px] rounded-xl"
           >
             <Save className="w-4 h-4" />
             {isSaving ? "Saving..." : "Save Form"}

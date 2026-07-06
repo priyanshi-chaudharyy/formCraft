@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Download, Trash2, ChevronDown, ChevronUp, Users, Clock, FileText, Search } from "lucide-react";
 import { Button } from "../components/ui/button";
 import api from "../lib/api";
 
 export default function Responses() {
   const { formId } = useParams();
+  const navigate = useNavigate();
   const [form, setForm] = useState(null);
   const [responses, setResponses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -41,7 +42,13 @@ export default function Responses() {
       link.remove();
       window.URL.revokeObjectURL(url);
     } catch (error) {
-      alert(error.response?.data?.message || "Failed to export CSV");
+      if (error.response?.data instanceof Blob) {
+        const text = await error.response.data.text();
+        const json = JSON.parse(text);
+        alert(json.message || "Failed to export CSV");
+      } else {
+        alert(error.response?.data?.message || "Failed to export CSV");
+      }
     }
   };
 
@@ -79,12 +86,12 @@ export default function Responses() {
       <div className="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Link to="/" className="text-slate-400 hover:text-slate-600 transition-colors">
+            <button onClick={() => navigate(-1)} className="text-slate-400 hover:text-slate-600 transition-colors">
               <ArrowLeft className="w-5 h-5" />
-            </Link>
+            </button>
             <div className="h-6 w-px bg-slate-200" />
             <div>
-              <h1 className="text-lg font-bold text-slate-900 tracking-tight">
+              <h1 className="text-lg font-bold text-slate-900 tracking-tight" style={{ fontFamily: "'Bricolage Grotesque',sans-serif" }}>
                 {form?.title || "Form"} — Responses
               </h1>
               <p className="text-xs text-slate-500">

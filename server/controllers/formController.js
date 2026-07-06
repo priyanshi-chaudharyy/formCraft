@@ -39,6 +39,16 @@ exports.createForm = async (req, res) => {
     const { title, description, workspaceId } = req.body;
     let targetWorkspaceId = workspaceId;
 
+    // Check plan limits for form creation
+    if (req.user.plan === "FREE") {
+      const existingFormCount = await prisma.form.count({
+        where: { workspace: { userId: req.user.id } }
+      });
+      if (existingFormCount >= 3) {
+        return res.status(403).json({ message: "Free plan is limited to 3 forms. Upgrade to Pro for unlimited forms." });
+      }
+    }
+
     if (!targetWorkspaceId) {
       const defaultWorkspace = await prisma.workspace.findFirst({ where: { userId: req.user.id } });
       if (defaultWorkspace) {
@@ -212,7 +222,7 @@ exports.getDashboardStats = async (req, res) => {
       include: {
         _count: { select: { responses: true } },
         questions: { select: { id: true, required: true } },
-        responses: { select: { id: true, duration: true, answers: { select: { questionId: true } } } }
+        responses: { select: { id: true, duration: true, createdAt: true, answers: { select: { questionId: true } } } }
       }
     });
     console.log("Successfully fetched stats for", forms.length, "forms");
@@ -222,6 +232,16 @@ exports.getDashboardStats = async (req, res) => {
     let totalDuration = 0;
     let responsesWithDurationCount = 0;
     let completedResponsesCount = 0;
+    
+    // For response trend
+    const responseDates = {};
+    const last30Days = [...Array(30)].map((_, i) => {
+      const d = new Date();
+      d.setDate(d.getDate() - (29 - i));
+      return d.toISOString().split("T")[0];
+    });
+    
+    last30Days.forEach(date => { responseDates[date] = 0; });
 
     forms.forEach(form => {
       totalResponses += form._count.responses;
@@ -238,18 +258,30 @@ exports.getDashboardStats = async (req, res) => {
         if (isCompleted) {
           completedResponsesCount++;
         }
+        
+        // Response trend logic
+        const dateStr = new Date(response.createdAt).toISOString().split("T")[0];
+        if (responseDates[dateStr] !== undefined) {
+          responseDates[dateStr]++;
+        }
       });
     });
 
     const completionRate = totalResponses > 0 ? Math.round((completedResponsesCount / totalResponses) * 100) : 0;
     const avgResponseTime = responsesWithDurationCount > 0 ? Math.round(totalDuration / responsesWithDurationCount) : 0;
 
+    const responseTrend = Object.keys(responseDates).map(date => ({
+      date,
+      value: responseDates[date]
+    })).sort((a, b) => a.date.localeCompare(b.date));
+
     res.json({
       totalForms: forms.length,
       activeForms,
       totalResponses,
       completionRate,
-      avgTime: avgResponseTime > 0 ? `${Math.floor(avgResponseTime/60)}m ${avgResponseTime%60}s` : "N/A"
+      avgTime: avgResponseTime > 0 ? `${Math.floor(avgResponseTime/60)}m ${avgResponseTime%60}s` : "N/A",
+      responseTrend
     });
   } catch (error) {
     console.error("GET STATS ERROR:");
@@ -277,6 +309,12 @@ exports.exportResponsesCSV = async (req, res) => {
       userId = req.user.id;
     } else {
       return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    // CSV Export is a Pro-only feature
+    const exportUser = await prisma.user.findUnique({ where: { id: userId }, select: { plan: true } });
+    if (!exportUser || exportUser.plan !== "PRO") {
+      return res.status(403).json({ message: "CSV Export is a Pro feature. Upgrade to Pro to use this." });
     }
 
     const form = await prisma.form.findFirst({

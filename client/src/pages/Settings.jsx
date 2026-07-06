@@ -97,7 +97,7 @@ export default function Settings() {
       <div className="min-h-screen bg-[#f5f6fa]">
         <div className="border-b border-slate-200/60 bg-white/70 backdrop-blur-sm sticky top-0 z-10">
           <div className="px-8 py-5">
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Settings</h1>
+            <h1 className="text-2xl font-bold text-slate-900 tracking-tight" style={{ fontFamily: "'Bricolage Grotesque',sans-serif" }}>Settings</h1>
             <p className="text-sm text-slate-500 mt-0.5">Manage your account and preferences</p>
           </div>
         </div>
@@ -153,7 +153,7 @@ export default function Settings() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-indigo-500 hover:bg-indigo-600 rounded-xl transition-colors shadow-sm disabled:opacity-50"
+                  className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-colors shadow-[0_8px_30px_rgb(0,0,0,0.12)] disabled:opacity-50"
                 >
                   <Save className="w-4 h-4" />
                   {saving ? "Saving..." : "Save Changes"}

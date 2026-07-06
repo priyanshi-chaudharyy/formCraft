@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { LayoutDashboard, FormInput, BarChart3, Settings, LogOut, Menu, X, Sparkles } from "lucide-react";
 import UpgradeModal from "./UpgradeModal";
 import api from "../../lib/api";
+import FormCraftLogo from "../FormCraftLogo";
 
 export default function DashboardLayout({ children }) {
   const location = useLocation();
@@ -20,7 +21,7 @@ export default function DashboardLayout({ children }) {
   }, []);
 
   const navItems = [
-    { name: "Dashboard", href: "/", icon: LayoutDashboard },
+    { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
     { name: "My Forms", href: "/forms", icon: FormInput },
     { name: "Analytics", href: "/analytics", icon: BarChart3 },
     { name: "Settings", href: "/settings", icon: Settings },
@@ -50,14 +51,14 @@ export default function DashboardLayout({ children }) {
         } lg:translate-x-0 fixed lg:relative z-40 w-64 h-full bg-white border-r border-slate-200/60 transition-transform duration-300 ease-in-out flex flex-col`}
       >
         <div className="p-6">
-          <Link to="/" className="flex items-center gap-3">
-            <img src="/logo.png" alt="FormCraft" className="w-8 h-8" />
+          <Link to="/dashboard" className="flex items-center gap-3 pl-1">
+            <FormCraftLogo size={32} />
             <div>
-              <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-600 block leading-none">
+              <span className="font-bold text-lg tracking-tight text-slate-900 block leading-none" style={{ fontFamily: "'Bricolage Grotesque',sans-serif" }}>
                 FormCraft
               </span>
-              <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block mt-1">
-                SaaS Form Builder
+              <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block mt-1.5">
+                Workspace
               </span>
             </div>
           </Link>
@@ -90,11 +91,11 @@ export default function DashboardLayout({ children }) {
 
         <div className="px-4 pb-4">
           {/* Upgrade Card */}
-          <div className="p-4 bg-indigo-50/50 rounded-2xl border border-indigo-100/50 relative overflow-hidden group mb-4">
-            <div className="absolute -right-4 -top-4 w-20 h-20 bg-indigo-500/10 rounded-full blur-2xl group-hover:bg-indigo-500/20 transition-all duration-500" />
+          <div className="p-4 bg-slate-50/80 rounded-2xl border border-slate-200/60 relative overflow-hidden group mb-4">
+            <div className="absolute -right-4 -top-4 w-20 h-20 bg-slate-900/5 rounded-full blur-2xl group-hover:bg-slate-900/10 transition-all duration-500" />
             <div className="relative z-10">
               <div className="flex items-center gap-2 mb-2">
-                <Sparkles className="w-4 h-4 text-indigo-500" />
+                <Sparkles className="w-4 h-4 text-slate-700" />
                 <span className="text-sm font-bold text-slate-700">Upgrade to Pro</span>
               </div>
               <p className="text-[11px] text-slate-500 mb-4 leading-relaxed">
@@ -102,7 +103,7 @@ export default function DashboardLayout({ children }) {
               </p>
               <button 
                 onClick={() => setIsUpgradeModalOpen(true)}
-                className="w-full py-2 px-3 bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-bold rounded-xl shadow-md shadow-indigo-200 transition-all flex items-center justify-center gap-1.5 group-hover:-translate-y-0.5"
+                className="w-full py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] transition-all flex items-center justify-center gap-1.5 group-hover:-translate-y-0.5"
               >
                 {user.plan === "PRO" ? "Manage Subscription" : (
                   <>
@@ -115,7 +116,7 @@ export default function DashboardLayout({ children }) {
 
           {/* User Profile */}
           <div className="flex items-center gap-3 p-2 pt-4 border-t border-slate-100/80">
-            <div className="w-9 h-9 rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold text-sm shadow-sm shrink-0">
+            <div className="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center text-white font-bold text-sm shadow-sm shrink-0">
               {user.name.charAt(0).toUpperCase()}
             </div>
             <div className="flex-1 min-w-0">

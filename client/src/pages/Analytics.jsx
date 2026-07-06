@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import { ArrowLeft, Users, Clock, TrendingUp, CheckCircle2, BarChart3, Star, MessageSquare, Calendar, FileText } from "lucide-react";
 import DashboardLayout from "../components/layout/DashboardLayout";
@@ -24,13 +24,14 @@ function formatDuration(seconds) { if (seconds === null || seconds === undefined
 
 export default function Analytics() {
   const { formId } = useParams();
+  const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => { const fetchAnalytics = async () => { try { const { data: analytics } = await api.get(`/forms/${formId}/analytics`); setData(analytics); } catch (err) { setError(err.response?.data?.message || "Failed to load analytics"); } finally { setLoading(false); } }; fetchAnalytics(); }, [formId]);
 
-  if (loading) return (<DashboardLayout><div className="flex items-center justify-center h-screen"><div className="text-center"><div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center mx-auto shadow-lg shadow-indigo-200 animate-pulse mb-4"><BarChart3 className="w-6 h-6 text-white" /></div><p className="text-sm font-medium text-slate-500">Loading analytics...</p></div></div></DashboardLayout>);
+  if (loading) return (<DashboardLayout><div className="flex items-center justify-center h-screen"><div className="text-center"><div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-violet-600 flex items-center justify-center mx-auto shadow-lg shadow-purple-200 animate-pulse mb-4"><BarChart3 className="w-6 h-6 text-white" /></div><p className="text-sm font-medium text-slate-500">Loading analytics...</p></div></div></DashboardLayout>);
   if (error) return (<DashboardLayout><div className="flex items-center justify-center h-screen"><div className="text-center"><p className="text-red-500 font-medium">{error}</p><Link to="/" className="text-indigo-500 text-sm mt-2 inline-block">← Back to Dashboard</Link></div></div></DashboardLayout>);
 
   const stats = [
@@ -49,8 +50,8 @@ export default function Analytics() {
         <div className="border-b border-slate-200/60 bg-white/70 backdrop-blur-sm sticky top-0 z-10">
           <div className="px-8 py-5 flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <Link to="/" className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-colors"><ArrowLeft className="w-4 h-4 text-slate-600" /></Link>
-              <div><h1 className="text-2xl font-bold text-slate-900 tracking-tight">Analytics</h1><p className="text-sm text-slate-500 mt-0.5">{data.formTitle}</p></div>
+              <button onClick={() => navigate(-1)} className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-colors"><ArrowLeft className="w-4 h-4 text-slate-600" /></button>
+              <div><h1 className="text-2xl font-bold text-slate-900 tracking-tight" style={{ fontFamily: "'Bricolage Grotesque',sans-serif" }}>Analytics</h1><p className="text-sm text-slate-500 mt-0.5">{data.formTitle}</p></div>
             </div>
             <Link to={`/forms/${formId}/responses`} className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 hover:text-indigo-600 rounded-lg border border-slate-200 hover:border-indigo-200 bg-white transition-all"><Users className="w-4 h-4" />View Responses</Link>
           </div>
@@ -62,7 +63,7 @@ export default function Analytics() {
               <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-indigo-100 to-purple-100 flex items-center justify-center mb-6"><BarChart3 className="w-10 h-10 text-indigo-400" /></div>
               <h2 className="text-xl font-bold text-slate-800 mb-2">No responses yet</h2>
               <p className="text-sm text-slate-500 text-center max-w-md mb-6">Share your form to start collecting responses.</p>
-              <Link to={`/forms/${formId}/edit`} className="px-5 py-2.5 bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-semibold rounded-xl transition-colors shadow-lg shadow-indigo-200">Go to Form Builder</Link>
+              <Link to={`/forms/${formId}/edit`} className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition-colors shadow-[0_8px_30px_rgb(0,0,0,0.12)]">Go to Form Builder</Link>
             </div>
           ) : (
             <>

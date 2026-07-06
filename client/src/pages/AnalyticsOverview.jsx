@@ -1,22 +1,42 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { BarChart3, Users, TrendingUp, ArrowUpRight, FileText, Clock } from "lucide-react";
+import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import DashboardLayout from "../components/layout/DashboardLayout";
 import api from "../lib/api";
+
+const CustomTooltip = ({ active, payload, label }) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className="bg-white/95 backdrop-blur-md rounded-xl border border-slate-200 shadow-xl px-4 py-3">
+        <p className="text-xs font-semibold text-slate-500 mb-1">{label}</p>
+        <p className="text-sm font-bold text-slate-800">
+          {payload[0].value} {payload[0].value === 1 ? "response" : "responses"}
+        </p>
+      </div>
+    );
+  }
+  return null;
+};
 
 export default function AnalyticsOverview() {
   const navigate = useNavigate();
   const [forms, setForms] = useState([]);
+  const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchForms = async () => {
       try {
-        const { data } = await api.get("/forms");
-        if (data.length > 0) {
-          const workspace = data[0];
+        const [formsRes, statsRes] = await Promise.all([
+          api.get("/forms"),
+          api.get("/forms/stats")
+        ]);
+        if (formsRes.data.length > 0) {
+          const workspace = formsRes.data[0];
           setForms(workspace.forms || []);
         }
+        setStats(statsRes.data);
       } catch (error) {
         if (error.response?.status === 401) {
           navigate("/login");
@@ -37,7 +57,7 @@ export default function AnalyticsOverview() {
       <DashboardLayout>
         <div className="flex items-center justify-center h-screen">
           <div className="text-center">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center mx-auto shadow-lg shadow-indigo-200 animate-pulse mb-4">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-violet-600 flex items-center justify-center mx-auto shadow-lg shadow-purple-200 animate-pulse mb-4">
               <BarChart3 className="w-6 h-6 text-white" />
             </div>
             <p className="text-sm font-medium text-slate-500">Loading analytics...</p>
@@ -53,7 +73,7 @@ export default function AnalyticsOverview() {
         {/* Header */}
         <div className="border-b border-slate-200/60 bg-white/70 backdrop-blur-sm sticky top-0 z-10">
           <div className="px-8 py-5">
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Analytics</h1>
+            <h1 className="text-2xl font-bold text-slate-900 tracking-tight" style={{ fontFamily: "'Bricolage Grotesque',sans-serif" }}>Analytics</h1>
             <p className="text-sm text-slate-500 mt-0.5">
               Select a form to view detailed analytics and insights.
             </p>
@@ -94,6 +114,94 @@ export default function AnalyticsOverview() {
               <p className="text-xs text-slate-500 mt-1">Active Forms</p>
             </div>
           </div>
+
+          {/* Charts Row */}
+          {stats?.responseTrend && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-10">
+              {/* Trend Chart */}
+              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 animate-fade-in" style={{ animationDelay: "240ms", animationFillMode: "backwards" }}>
+              <div className="mb-6">
+                <h2 className="text-lg font-bold text-slate-800">Overall Response Trend</h2>
+                <p className="text-sm text-slate-500">Responses across all forms in the last 30 days</p>
+              </div>
+              <div className="h-[300px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={stats.responseTrend} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="colorTrend" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.3}/>
+                        <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0}/>
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                    <XAxis 
+                      dataKey="date" 
+                      axisLine={false} 
+                      tickLine={false} 
+                      tick={{ fill: '#94a3b8', fontSize: 12 }}
+                      dy={10}
+                      tickFormatter={(val) => {
+                        const d = new Date(val);
+                        return `${d.getMonth()+1}/${d.getDate()}`;
+                      }}
+                    />
+                    <YAxis 
+                      axisLine={false} 
+                      tickLine={false} 
+                      tick={{ fill: '#94a3b8', fontSize: 12 }}
+                    />
+                    <Tooltip content={<CustomTooltip />} />
+                    <Area 
+                      type="monotone" 
+                      dataKey="value" 
+                      stroke="#8b5cf6" 
+                      strokeWidth={3}
+                      fillOpacity={1} 
+                      fill="url(#colorTrend)" 
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* Responses by Form Chart */}
+            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 animate-fade-in" style={{ animationDelay: "320ms", animationFillMode: "backwards" }}>
+              <div className="mb-6">
+                <h2 className="text-lg font-bold text-slate-800">Responses per Form</h2>
+                <p className="text-sm text-slate-500">Distribution of responses across forms</p>
+              </div>
+              <div className="h-[300px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={forms.map(f => ({ name: f.title, responses: f._count?.responses || 0 }))} margin={{ top: 10, right: 10, left: -20, bottom: 40 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                    <XAxis 
+                      dataKey="name" 
+                      axisLine={false} 
+                      tickLine={false} 
+                      tick={{ fill: '#94a3b8', fontSize: 11, angle: -45, textAnchor: 'end' }}
+                      height={80}
+                      dy={5}
+                      dx={-5}
+                      interval={0}
+                      tickFormatter={(val) => val.length > 15 ? val.substring(0, 15) + "..." : val}
+                    />
+                    <YAxis 
+                      axisLine={false} 
+                      tickLine={false} 
+                      tick={{ fill: '#94a3b8', fontSize: 12 }}
+                    />
+                    <Tooltip content={<CustomTooltip />} />
+                    <Bar dataKey="responses" radius={[4, 4, 0, 0]}>
+                      {forms.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={['#6366f1', '#8b5cf6', '#a78bfa', '#c4b5fd', '#818cf8', '#7c3aed'][index % 6]} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+          )}
 
           {/* Form List */}
           <h2 className="text-lg font-semibold text-slate-800 mb-4">Your Forms</h2>

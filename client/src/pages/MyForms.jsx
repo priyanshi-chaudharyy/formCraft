@@ -62,10 +62,10 @@ export default function MyForms() {
         <div className="border-b border-slate-200/60 bg-white/70 backdrop-blur-sm sticky top-0 z-10">
           <div className="px-8 py-5 flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">My Forms</h1>
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight" style={{ fontFamily: "'Bricolage Grotesque',sans-serif" }}>My Forms</h1>
               <p className="text-sm text-slate-500 mt-0.5">{forms.length} form{forms.length !== 1 ? "s" : ""} total</p>
             </div>
-            <button onClick={handleCreateForm} className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-indigo-500 hover:bg-indigo-600 rounded-lg transition-all shadow-lg shadow-indigo-200">
+            <button onClick={handleCreateForm} className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-all shadow-[0_8px_30px_rgb(0,0,0,0.12)]">
               <Plus className="w-4 h-4" /> New Form
             </button>
           </div>
@@ -79,7 +79,7 @@ export default function MyForms() {
               </div>
               <p className="font-medium text-slate-600 mb-1">No forms yet</p>
               <p className="text-sm text-slate-400 mb-6">Create your first form to get started.</p>
-              <button onClick={handleCreateForm} className="px-5 py-2.5 bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-semibold rounded-xl transition-colors shadow-lg shadow-indigo-200">
+              <button onClick={handleCreateForm} className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition-colors shadow-[0_8px_30px_rgb(0,0,0,0.12)]">
                 Create Form
               </button>
             </div>
